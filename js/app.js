@@ -61,7 +61,11 @@
     $('[data-total]', panel).textContent = c.total;
     $('[data-extra]', panel).textContent = c.extra;
   }
-  function paintAll() { $$('[data-order-panel]').forEach(paint); store(); }
+  var mainPanel = $('[data-main-panel]'), empty = $('[data-order-empty]');
+  function paintAll() {
+    if (mainPanel) { mainPanel.hidden = !P[S.pid]; if (empty) empty.hidden = !!P[S.pid]; }
+    $$('[data-order-panel]').forEach(function (pn) { if (P[S.pid]) paint(pn); }); store();
+  }
 
   function copy(text, panel) {
     var ok = function () { var t = $('[data-toast]', panel); if (t) t.textContent = 'Текст заказа скопирован. Вставьте его в сообщение.'; };
@@ -137,6 +141,13 @@
     });
   }
 
+  /* ---------- лента Нового года ---------- */
+  var nyRow = $('.ny-row');
+  $$('[data-ny]').forEach(function (b) { b.addEventListener('click', function () {
+    var card = $('li', nyRow); var step = card ? card.getBoundingClientRect().width + 20 : 300;
+    nyRow.scrollBy({ left: +b.dataset.ny * step * 2, behavior: reduce ? 'auto' : 'smooth' });
+  }); });
+
   /* ---------- лестница "Сколько ягод?" ---------- */
   var lad = $('#yagody');
   if (lad) {
@@ -146,7 +157,7 @@
     function setL(n, first) {
       var L = D.ladder.filter(function (x) { return x.n === n; })[0]; if (!L) return;
       $$('.scale button', lad).forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.count === n)); });
-      $$('.box img', lad).forEach(function (im) { var on = +im.dataset.n === n; im.classList.toggle('off', !on); if (on) im.style.setProperty('--s', SC[n]); });
+      $$('[data-box] img', lad).forEach(function (im) { var on = +im.dataset.n === n; im.classList.toggle('off', !on); if (on) im.style.setProperty('--s', SC[n]); });
       $('[data-l-price]', lad).textContent = fmt(L.price);
       $('[data-l-title]', lad).textContent = L.title + (L.size ? ', ' + L.size : '');
       $('[data-l-count]', lad).textContent = n + ' ягод';
@@ -165,7 +176,7 @@
       if (e.key === 'ArrowLeft' && i > 0) { bs[i - 1].focus(); setL(+bs[i - 1].dataset.count); e.preventDefault(); }
     });
     // тяжёлые кадры лестницы - после load
-    window.addEventListener('load', function () { $$('.box img[data-src]', lad).forEach(function (im) { im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-src'); }); });
+    window.addEventListener('load', function () { $$('[data-box] img[data-src]', lad).forEach(function (im) { im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-src'); }); });
     setL(16, true);
   }
 
